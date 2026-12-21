@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.0.0+mc26.3"
+VERSION = "1.0.1+mc26.3"
 LIBS = Path(os.environ.get("CLEANVILLAGE_LIBS", os.environ.get("CASALIMPIA_LIBS", ROOT / "libs")))
 BUILD = ROOT / "build"
 JAVAC = os.environ.get("JAVAC", "javac")

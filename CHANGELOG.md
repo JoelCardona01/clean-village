@@ -1,5 +1,8 @@
 # Clean Village — Changelog
 
+## 1.0.1+mc26.3
+- Grime, dirty-block stains and fogged glass are now mossy green instead of brown.
+
 ## 1.0.0+mc26.3
 - First release for Minecraft 26.3 (Fabric, NeoForge and Forge; tested on Fabric, Forge 66.1.8 and NeoForge 26.3.0.100).
 - Dirty houses in new villages (all 5 types), sad sitting owner with a story book.
