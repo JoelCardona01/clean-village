@@ -92,7 +92,8 @@ def blotches(seed, coverage, palette, speck=0.08):
 
 # ---------------------------------------------------------------- textures
 def gen_textures():
-    grime_pal = [hexc("#6b5136"), hexc("#574129"), hexc("#46331f"), hexc("#3a2a1a")]
+    # Damp, mossy grime in dull olive greens (brown read as something much worse than dirt).
+    grime_pal = [hexc("#66784a"), hexc("#53653a"), hexc("#41522d"), hexc("#334222")]
     for lvl, cov in ((1, 0.22), (2, 0.42), (3, 0.66)):
         save(blotches(100 + lvl, cov, grime_pal, speck=0.25), f"block/grime_{lvl}.png")
     mold_pal = [hexc("#7a9a3a"), hexc("#5b7f2c"), hexc("#456a24"), hexc("#30501c")]
@@ -106,7 +107,7 @@ def gen_textures():
         save(img, f"block/mold_{lvl}.png")
 
     # overlays for dirty full blocks: stains + vertical drips
-    stain_pal = [hexc("#5f4a33", 255), hexc("#4c3a27", 255), hexc("#3d2e1f", 255)]
+    stain_pal = [hexc("#5e7043", 255), hexc("#4b5c34", 255), hexc("#3a4927", 255)]
     for stage, cov in ((1, 0.18), (2, 0.38)):
         img = blotches(300 + stage, cov, stain_pal, speck=0.3)
         rnd = random.Random(stage * 11)
@@ -114,7 +115,7 @@ def gen_textures():
             x = rnd.randrange(16)
             y0 = rnd.randrange(0, 6)
             for y in range(y0, min(16, y0 + rnd.randrange(3, 9))):
-                img.putpixel((x, y), hexc("#4a3926"))
+                img.putpixel((x, y), hexc("#44572e"))
         save(img, f"block/dirt_overlay_{stage}.png")
 
     # fogged glass (translucent)
@@ -126,9 +127,9 @@ def gen_textures():
             for x in range(16):
                 r, gg, b, a = g.getpixel((x, y))
                 v = n(x, y)
-                fog = (150 + int(40 * v), 138 + int(30 * v), 112 + int(20 * v))
+                fog = (128 + int(30 * v), 146 + int(36 * v), 112 + int(22 * v))
                 if a > 0 and a > 200:  # frame pixels: keep, darker
-                    out.putpixel((x, y), (int(r * 0.7), int(gg * 0.68), int(b * 0.6), 255))
+                    out.putpixel((x, y), (int(r * 0.62), int(gg * 0.72), int(b * 0.58), 255))
                 else:
                     alpha = 120 + int(90 * v)
                     out.putpixel((x, y), (*fog, alpha))
@@ -136,7 +137,7 @@ def gen_textures():
         rnd = random.Random(7)
         for _ in range(14):
             x, y = rnd.randrange(1, 15), rnd.randrange(1, 15)
-            out.putpixel((x, y), (92, 74, 52, 215))
+            out.putpixel((x, y), (74, 96, 52, 215))
         save(out, dst)
 
     # dusty cobweb: procedural web (spokes + rings) in dusty grey, with dust specks
