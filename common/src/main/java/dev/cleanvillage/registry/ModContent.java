@@ -5,7 +5,7 @@ import dev.cleanvillage.block.*;
 import dev.cleanvillage.item.CleaningToolItem;
 import dev.cleanvillage.item.ToolKind;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
@@ -51,7 +51,7 @@ public final class ModContent {
     public static BlockItem FAMILY_PORTRAIT_ITEM;
     public static final List<Item> TAB_ITEMS = new ArrayList<>();
     public static final ResourceKey<net.minecraft.world.item.CreativeModeTab> TOOLS_TAB =
-            ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
 
     // ---- sounds
     public static SoundEvent SCRUB;
@@ -83,56 +83,56 @@ public final class ModContent {
         return ResourceKey.create(Registries.ITEM, CleanVillage.id(path));
     }
 
-    private static <T extends Block> T block(BiConsumer<Identifier, Block> sink, String path,
+    private static <T extends Block> T block(BiConsumer<ResourceLocation, Block> sink, String path,
                                              BlockBehaviour.Properties props, Function<BlockBehaviour.Properties, T> ctor) {
-        T b = ctor.apply(props.setId(blockKey(path)));
+        T b = ctor.apply(props);
         sink.accept(CleanVillage.id(path), b);
         return b;
     }
 
     private static Block vanilla(String path) {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(path));
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(path));
     }
 
-    public static void registerBlocks(BiConsumer<Identifier, Block> sink) {
-        GRIME = block(sink, "grime", BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).noCollision()
-                .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MUD).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), GrimeBlock::new);
-        MOLD = block(sink, "mold", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollision()
-                .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MOSS).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), MoldBlock::new);
+    public static void registerBlocks(BiConsumer<ResourceLocation, Block> sink) {
+        GRIME = block(sink, "grime", BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).noCollission()
+                .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MUD).noOcclusion().pushReaction(PushReaction.BLOCK), GrimeBlock::new);
+        MOLD = block(sink, "mold", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollission()
+                .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MOSS).noOcclusion().pushReaction(PushReaction.BLOCK), MoldBlock::new);
         DUSTY_COBWEB = block(sink, "dusty_cobweb", BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB)
-                .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.IMMOVEABLE), DustyCobwebBlock::new);
+                .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), DustyCobwebBlock::new);
         FAMILY_PORTRAIT = block(sink, "family_portrait", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                .strength(0.5f).sound(SoundType.WOOD).noCollision().noOcclusion(), FamilyPortraitBlock::new);
+                .strength(0.5f).sound(SoundType.WOOD).noCollission().noOcclusion(), FamilyPortraitBlock::new);
 
         for (String name : CUBES) {
             Block original = vanilla(name);
             Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.ofFullCopy(original)
-                    .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.IMMOVEABLE), p -> new DirtyBlock(original, p));
+                    .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyBlock(original, p));
             DIRTY_OF.put(original, dirty);
             DIRTY_BY_NAME.put("dirty_" + name, dirty);
         }
         for (String name : PILLARS) {
             Block original = vanilla(name);
             Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.ofFullCopy(original)
-                    .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.IMMOVEABLE), p -> new DirtyPillarBlock(original, p));
+                    .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyPillarBlock(original, p));
             DIRTY_OF.put(original, dirty);
             DIRTY_BY_NAME.put("dirty_" + name, dirty);
         }
         Block pane = block(sink, "dirty_glass_pane", BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)
-                .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.IMMOVEABLE), p -> new DirtyPaneBlock(Blocks.GLASS_PANE, p));
+                .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyPaneBlock(Blocks.GLASS_PANE, p));
         DIRTY_OF.put(Blocks.GLASS_PANE, pane);
         DIRTY_BY_NAME.put("dirty_glass_pane", pane);
     }
 
-    private static <T extends Item> T item(BiConsumer<Identifier, Item> sink, String path, Item.Properties props,
+    private static <T extends Item> T item(BiConsumer<ResourceLocation, Item> sink, String path, Item.Properties props,
                                            Function<Item.Properties, T> ctor) {
-        T it = ctor.apply(props.setId(itemKey(path)));
+        T it = ctor.apply(props);
         sink.accept(CleanVillage.id(path), it);
         TAB_ITEMS.add(it);
         return it;
     }
 
-    public static void registerItems(BiConsumer<Identifier, Item> sink) {
+    public static void registerItems(BiConsumer<ResourceLocation, Item> sink) {
         SOAPY_SPONGE = item(sink, "soapy_sponge", new Item.Properties().durability(128)
                         .component(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                                 net.minecraft.network.chat.Component.translatable("item.cleanvillage.soapy_sponge.hint1")
@@ -140,17 +140,16 @@ public final class ModContent {
                                 net.minecraft.network.chat.Component.translatable("item.cleanvillage.soapy_sponge.hint2")
                                         .withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY))))),
                 p -> new CleaningToolItem(ToolKind.SPONGE, p));
-        FAMILY_PORTRAIT_ITEM = item(sink, "family_portrait", new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
-                .useBlockDescriptionPrefix(), p -> new BlockItem(FAMILY_PORTRAIT, p));
+        FAMILY_PORTRAIT_ITEM = item(sink, "family_portrait", new Item.Properties().stacksTo(1).rarity(Rarity.RARE), p -> new BlockItem(FAMILY_PORTRAIT, p));
     }
 
-    private static SoundEvent sound(BiConsumer<Identifier, SoundEvent> sink, String path) {
+    private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> sink, String path) {
         SoundEvent e = SoundEvent.createVariableRangeEvent(CleanVillage.id(path));
         sink.accept(CleanVillage.id(path), e);
         return e;
     }
 
-    public static void registerSounds(BiConsumer<Identifier, SoundEvent> sink) {
+    public static void registerSounds(BiConsumer<ResourceLocation, SoundEvent> sink) {
         SCRUB = sound(sink, "scrub");
         BUBBLES = sound(sink, "bubbles");
         SPARKLE = sound(sink, "sparkle");

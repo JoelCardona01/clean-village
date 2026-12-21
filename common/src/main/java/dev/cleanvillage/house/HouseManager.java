@@ -21,10 +21,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -78,16 +77,16 @@ public final class HouseManager {
     }
 
     private static String barKey(ServerLevel level, House h) {
-        return level.dimension().identifier() + "#" + h.id;
+        return level.dimension().location() + "#" + h.id;
     }
 
     // ------------------------------------------------------------------ village discovery (G1-G4, T3)
 
     private static void scanVillages(ServerLevel level, HouseData data) {
-        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Set<Long> seen = new HashSet<>();
         for (ServerPlayer player : level.players()) {
-            int pcx = player.chunkPosition().x(), pcz = player.chunkPosition().z();
+            int pcx = player.chunkPosition().x, pcz = player.chunkPosition().z;
             for (int dx = -7; dx <= 7; dx++) {
                 for (int dz = -7; dz <= 7; dz++) {
                     int cx = pcx + dx, cz = pcz + dz;
@@ -163,7 +162,7 @@ public final class HouseManager {
     /** Debug: make up to two houses of the village whose start is near this position dirty, immediately. */
     public static int forceVillage(ServerLevel level, BlockPos near) {
         HouseData data = HouseData.get(level);
-        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         int made = 0;
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
@@ -172,7 +171,7 @@ public final class HouseManager {
                 for (Map.Entry<Structure, StructureStart> e : chunk.getAllStarts().entrySet()) {
                     if (!registry.wrapAsHolder(e.getKey()).is(StructureTags.VILLAGE) || !e.getValue().isValid()) continue;
                     String id = String.valueOf(registry.getKey(e.getKey()));
-                    String vkey = id + "@" + chunk.getPos().x() + "," + chunk.getPos().z();
+                    String vkey = id + "@" + chunk.getPos().x + "," + chunk.getPos().z;
                     data.processedVillages.add(vkey);
                     RandomSource rnd = RandomSource.create(vkey.hashCode());
                     List<BoundingBox> houses = new ArrayList<>();
@@ -244,16 +243,16 @@ public final class HouseManager {
     }
 
     private static Villager spawnOwner(ServerLevel level, House h) {
-        Villager v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, EntitySpawnReason.STRUCTURE);
+        Villager v = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
         if (v == null) return null;
-        v.snapTo(h.seat.getX() + 0.5, h.seat.getY() + 0.6, h.seat.getZ() + 0.5, h.seatYaw, 40f);
-        ResourceKey<VillagerType> type = VillagerType.byBiome(level.getBiome(h.bed));
-        v.setVillagerData(v.getVillagerData().withType(level.registryAccess(), type));
+        v.moveTo(h.seat.getX() + 0.5, h.seat.getY() + 0.6, h.seat.getZ() + 0.5, h.seatYaw, 40f);
+        VillagerType type = VillagerType.byBiome(level.getBiome(h.bed));
+        v.setVillagerData(v.getVillagerData().setType(type));
         v.setCustomName(Component.literal(h.ownerName));
         v.setCustomNameVisible(true);
         v.setPersistenceRequired();
         v.addTag(OWNER_TAG);
-        v.setPermanentlyInvulnerable(Config.get().invulnerableOwner);
+        v.setInvulnerable(Config.get().invulnerableOwner);
         v.setNoAi(true);
         level.addFreshEntity(v);
         h.owner = v.getUUID();
@@ -265,16 +264,16 @@ public final class HouseManager {
     private static void seat(ServerLevel level, House h, Villager v) {
         Entity seat = h.seatEntity == null ? null : level.getEntity(h.seatEntity);
         if (seat == null) {
-            Display.BlockDisplay d = net.minecraft.world.entity.EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+            Display.BlockDisplay d = net.minecraft.world.entity.EntityType.BLOCK_DISPLAY.create(level);
             if (d == null) return;
-            Vec3 out = Vec3.atLowerCornerOf(net.minecraft.core.Direction.fromYRot(h.seatYaw).getUnitVec3i()).scale(SEAT_OUT);
-            d.snapTo(h.seat.getX() + 0.5 + out.x, h.seat.getY() + SEAT_Y, h.seat.getZ() + 0.5 + out.z, h.seatYaw, 0);
+            Vec3 out = Vec3.atLowerCornerOf(net.minecraft.core.Direction.fromYRot(h.seatYaw).getNormal()).scale(SEAT_OUT);
+            d.moveTo(h.seat.getX() + 0.5 + out.x, h.seat.getY() + SEAT_Y, h.seat.getZ() + 0.5 + out.z, h.seatYaw, 0);
             d.addTag(SEAT_TAG);
             level.addFreshEntity(d);
             seat = d;
             h.seatEntity = d.getUUID();
         }
-        v.startRiding(seat, true, true);
+        v.startRiding(seat, true);
         faceSeat(v, h);
     }
 
@@ -343,7 +342,7 @@ public final class HouseManager {
             return;
         }
         if (bar == null) {
-            bar = new ServerBossEvent(UUID.nameUUIDFromBytes(key.getBytes()), Component.empty(),
+            bar = new ServerBossEvent(Component.empty(),
                     BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
             BARS.put(key, bar);
             updateBar(level, h);
@@ -375,7 +374,7 @@ public final class HouseManager {
                     nv.stopRiding();
                     nv.setNoAi(false);
                     nv.addTag(SCRIPTED_TAG);
-                    nv.snapTo(Vec3.atBottomCenterOf(h.phase == House.Phase.CLEANING ? h.waitPos : h.insidePos));
+                    nv.moveTo(Vec3.atBottomCenterOf(h.phase == House.Phase.CLEANING ? h.waitPos : h.insidePos));
                     discardSeat(level, h);
                 }
                 data.setDirty();
@@ -472,7 +471,7 @@ public final class HouseManager {
     private static void tickWaiting(ServerLevel level, House h, Villager v) {
         if (v.isPassenger()) v.stopRiding();
         if (v.isNoAi()) v.setNoAi(false);
-        if (!v.entityTags().contains(SCRIPTED_TAG)) v.addTag(SCRIPTED_TAG);
+        if (!v.getTags().contains(SCRIPTED_TAG)) v.addTag(SCRIPTED_TAG);
         h.timer++;
         Vec3 target = Vec3.atBottomCenterOf(h.waitPos);
         double dist = v.position().distanceTo(target);
@@ -535,7 +534,7 @@ public final class HouseManager {
                 Villager v = h.owner == null ? null : level.getEntity(h.owner) instanceof Villager vv ? vv : null;
                 if (v != null) {
                     v.removeTag(SCRIPTED_TAG);
-                    v.snapTo(Vec3.atBottomCenterOf(h.seat).add(0, 0.6, 0));
+                    v.moveTo(Vec3.atBottomCenterOf(h.seat).add(0, 0.6, 0));
                     seat(level, h, v);
                 }
             }
@@ -558,7 +557,7 @@ public final class HouseManager {
 
     /** True if this villager is the owner of a house whose quest is still running. */
     public static House activeQuestOf(Villager v) {
-        if (!(v.level() instanceof ServerLevel sl) || !v.entityTags().contains(OWNER_TAG)) return null;
+        if (!(v.level() instanceof ServerLevel sl) || !v.getTags().contains(OWNER_TAG)) return null;
         House h = houseOf(sl, v.getUUID());
         return h != null && h.phase != House.Phase.DONE ? h : null;
     }

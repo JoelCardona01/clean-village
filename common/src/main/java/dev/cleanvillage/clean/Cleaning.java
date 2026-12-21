@@ -66,7 +66,7 @@ public final class Cleaning {
     /** Continuous feedback while scrubbing (bubbles + scrub sound). */
     public static void scrubEffects(ServerLevel level, BlockHitResult hit, ToolKind tool, int usedTicks) {
         Vec3 p = hit.getLocation();
-        Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()).scale(0.08);
+        Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.08);
         if (usedTicks % 2 == 0) {
             level.sendParticles(ParticleTypes.BUBBLE_POP, p.x + n.x, p.y + n.y, p.z + n.z, 2, 0.18, 0.18, 0.18, 0.02);
         }
@@ -114,7 +114,7 @@ public final class Cleaning {
             stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getDamageValue() + 1));
             if (CleaningToolItem.isDry(stack)) {
                 level.playSound(null, player.blockPosition(), ModContent.SPONGE_DRY, SoundSource.PLAYERS, 0.7f, 1.0f);
-                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.cleanvillage.sponge_dry"));
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.cleanvillage.sponge_dry"), true);
             }
         }
         if (counts) HouseManager.onCleaned(level, pos, player, 1);

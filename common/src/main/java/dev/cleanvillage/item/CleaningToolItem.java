@@ -16,7 +16,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -46,11 +47,11 @@ public class CleaningToolItem extends Item {
 
     /** Right click on water: soak the sponge again. */
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (hit.getType() == HitResult.Type.BLOCK && level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
-            if (stack.getDamageValue() == 0) return InteractionResult.PASS;
+            if (stack.getDamageValue() == 0) return InteractionResultHolder.pass(stack);
             if (!level.isClientSide()) {
                 BlockPos pos = hit.getBlockPos();
                 stack.setDamageValue(0);
@@ -60,14 +61,14 @@ public class CleaningToolItem extends Item {
                     sl.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 16, 0.3, 0.1, 0.3, 0.02);
                     sl.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.3, 0.1, 0.3, 0.1);
                 }
-                if (player instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("message.cleanvillage.sponge_recharged"));
+                if (player instanceof ServerPlayer sp) sp.displayClientMessage(Component.translatable("message.cleanvillage.sponge_recharged"), true);
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
         if (isDry(stack) && !level.isClientSide() && player instanceof ServerPlayer sp) {
-            sp.sendOverlayMessage(Component.translatable("message.cleanvillage.sponge_dry"));
+            sp.displayClientMessage(Component.translatable("message.cleanvillage.sponge_dry"), true);
         }
-        return InteractionResult.PASS;
+        return InteractionResultHolder.pass(stack);
     }
 
     /** Right click on dirt: start scrubbing (continues while the button is held). */
@@ -80,7 +81,7 @@ public class CleaningToolItem extends Item {
         if (!Cleaning.canClean(state, kind)) return InteractionResult.PASS;
         if (isDry(ctx.getItemInHand())) {
             if (!level.isClientSide() && player instanceof ServerPlayer sp) {
-                sp.sendOverlayMessage(Component.translatable("message.cleanvillage.sponge_dry"));
+                sp.displayClientMessage(Component.translatable("message.cleanvillage.sponge_dry"), true);
                 level.playSound(null, player.blockPosition(), ModContent.SPONGE_DRY, SoundSource.PLAYERS, 0.7f, 1.0f);
             }
             return InteractionResult.FAIL;
@@ -90,8 +91,8 @@ public class CleaningToolItem extends Item {
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.BRUSH;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.BRUSH;
     }
 
     @Override

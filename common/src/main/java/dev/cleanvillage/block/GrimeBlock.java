@@ -19,6 +19,9 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public class GrimeBlock extends MultifaceBlock implements Cleanable {
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 1, 3);
 
+    public static final com.mojang.serialization.MapCodec<GrimeBlock> CODEC = simpleCodec(GrimeBlock::new);
+    private final net.minecraft.world.level.block.MultifaceSpreader spreader = new net.minecraft.world.level.block.MultifaceSpreader(this);
+
     public GrimeBlock(Properties props) {
         super(props);
         registerDefaultState(defaultBlockState().setValue(LEVEL, 3));
@@ -28,6 +31,17 @@ public class GrimeBlock extends MultifaceBlock implements Cleanable {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(LEVEL);
+    }
+
+    @Override
+    protected com.mojang.serialization.MapCodec<GrimeBlock> codec() {
+        return CODEC;
+    }
+
+    /** Dirt never spreads on its own; vanilla only asks for this when bone meal or worldgen spreads a face. */
+    @Override
+    public net.minecraft.world.level.block.MultifaceSpreader getSpreader() {
+        return spreader;
     }
 
     @Override
@@ -44,14 +58,16 @@ public class GrimeBlock extends MultifaceBlock implements Cleanable {
     public BlockState cleanedOnce(BlockState state) {
         int lvl = state.getValue(LEVEL);
         if (lvl > 1) return state.setValue(LEVEL, lvl - 1);
-        return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        return Blocks.AIR.defaultBlockState();
     }
 
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        Cleaning.onDirtLost(level, pos, units(state));
+    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+            Cleaning.onDirtLost(serverLevel, pos, units(state));
+        }
     }
 
     @Override

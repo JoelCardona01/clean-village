@@ -1,5 +1,6 @@
 {
   "parent": "cleanvillage:block/dirty_cube",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "minecraft:block/birch_planks",
     "up": "minecraft:block/birch_planks",

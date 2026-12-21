@@ -5,3 +5,4 @@ libs
 run/
 dist/
 __pycache__/
+.gradle/

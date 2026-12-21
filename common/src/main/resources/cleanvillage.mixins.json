@@ -10,9 +10,7 @@
     "VillagerMixin"
   ],
   "client": [
-    "client.VillagerModelMixin",
-    "client.VillagerRendererMixin",
-    "client.VillagerRenderStateMixin"
+    "client.VillagerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

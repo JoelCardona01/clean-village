@@ -31,9 +31,11 @@ public class DustyCobwebBlock extends WebBlock implements Cleanable {
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        Cleaning.onDirtLost(level, pos, 1);
+    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+            Cleaning.onDirtLost(serverLevel, pos, 1);
+        }
     }
 
     @Override

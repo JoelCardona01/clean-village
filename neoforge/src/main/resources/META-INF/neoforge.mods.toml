@@ -20,13 +20,13 @@ config = "cleanvillage.mixins.json"
 [[dependencies.cleanvillage]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.3,)"
+versionRange = "[${neo_min_version},)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.cleanvillage]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.3,26.4)"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"

@@ -2,6 +2,8 @@
 
 # Clean Village
 
+> **Backport branch for Minecraft 1.21.1** (Fabric, NeoForge and Forge). The main version, for Minecraft 26.x, is on [`main`](https://github.com/JoelCardona01/clean-village).
+
 Some village houses are filthy, and their owner sits on the edge of the bed, heartbroken. Grab the soapy sponge from the chest, scrub every stain, cobweb and patch of mold, and watch the villager come home, jump with joy to a little jingle and throw you a hand-written thank-you letter and a reward.
 
 
@@ -52,24 +54,23 @@ The reward is a data-pack loot table: `data/cleanvillage/loot_table/gameplay/hou
 
 ## Requirements
 
-- Minecraft **26.3** (Java 25)
-- **Fabric** Loader ≥ 0.19.3 + Fabric API, **NeoForge** 26.3 or **Forge** 66 (26.3)
+- Minecraft **1.21.1** (Java 21)
+- **Fabric** Loader ≥ 0.16 + Fabric API, **NeoForge** 21.1 or **Forge** 52 (1.21.1)
 
 ## Building
 
-The project is split like an Architectury multiloader project (`common/`, `fabric/`, `neoforge/`, `forge/`). Minecraft 26.x is not obfuscated, so the mod compiles directly against the game jar with no remapping:
+The project is split like an Architectury multiloader project: `common/` holds the whole mod and is compiled into each loader's jar (`fabric/`, `neoforge/`, `forge/`). Minecraft 1.21.1 is obfuscated, so this branch builds with Gradle (Fabric Loom with Mojang mappings, NeoForge ModDevGradle and ForgeGradle 7):
 
 ```
-python3 tools/gen_assets.py <unzipped client jar> <folder with vanilla lang jsons>   # textures, models, lang, data
-python3 tools/gen_logo.py                                                           # logo, banner, mod icon
-python3 tools/fetch_libs.py libs   # downloads Minecraft, Fabric, NeoForge and Forge compile jars
-CLEANVILLAGE_LIBS=libs python3 build.py   # -> build/libs/cleanvillage-{fabric,neoforge,forge}-<version>.jar
-python3 build.py --dev      # same + dev-only script runner used for automated in-game tests
+./gradlew build   # -> {fabric,neoforge,forge}/build/libs/cleanvillage-<loader>-<version>.jar
+./gradlew :fabric:runClient    # or :neoforge:runClient / :forge:runClient
 ```
 
-**GitHub Actions** (`.github/workflows/build.yml`) does this on every push and pull request and uploads the three jars as the `cleanvillage-jars` artifact. Pushing a tag such as `v1.0.0` also creates a GitHub release with the jars attached.
+Gradle itself needs **JDK 25** (Fabric Loom 1.19); the mods are compiled for Java 21 through a Java 21 toolchain.
 
-`tools/harness.py` runs a headless Fabric server with the mod and a list of console commands (used by the validator agent in `.claude/agents/`).
+**GitHub Actions** (`.github/workflows/build.yml`) builds the three jars on every push and uploads them as the `cleanvillage-jars-mc1.21.1` artifact.
+
+Assets on this branch are in the 1.21.1 format (string textures, `render_type` in block models, item models in `models/item`); `tools/gen_assets.py` writes the 26.x format and is only run on `main`.
 
 ## License
 

@@ -87,46 +87,46 @@ public final class House {
 
     public static House load(CompoundTag t) {
         House h = new House();
-        h.id = t.getIntOr("id", 0);
-        int[] b = t.getIntArray("box").orElse(new int[]{0, 0, 0, 0, 0, 0});
+        h.id = dev.cleanvillage.util.Nbt.intOr(t, "id", 0);
+        int[] b = dev.cleanvillage.util.Nbt.intArrayOr(t, "box", new int[]{0, 0, 0, 0, 0, 0});
         h.box = new BoundingBox(b[0], b[1], b[2], b[3], b[4], b[5]);
-        String o = t.getStringOr("owner", "");
+        String o = dev.cleanvillage.util.Nbt.stringOr(t, "owner", "");
         h.owner = o.isEmpty() ? null : UUID.fromString(o);
-        h.ownerName = t.getStringOr("ownerName", "Marta");
-        h.story = t.getIntOr("story", 0);
+        h.ownerName = dev.cleanvillage.util.Nbt.stringOr(t, "ownerName", "Marta");
+        h.story = dev.cleanvillage.util.Nbt.intOr(t, "story", 0);
         try {
-            h.phase = Phase.valueOf(t.getStringOr("phase", "SAD"));
+            h.phase = Phase.valueOf(dev.cleanvillage.util.Nbt.stringOr(t, "phase", "SAD"));
         } catch (IllegalArgumentException e) {
             h.phase = Phase.SAD;
         }
-        h.total = t.getIntOr("total", 0);
-        h.remaining = t.getIntOr("remaining", 0);
-        ListTag hl = t.getListOrEmpty("helpers");
+        h.total = dev.cleanvillage.util.Nbt.intOr(t, "total", 0);
+        h.remaining = dev.cleanvillage.util.Nbt.intOr(t, "remaining", 0);
+        ListTag hl = dev.cleanvillage.util.Nbt.listOrEmpty(t, "helpers");
         for (int i = 0; i < hl.size(); i++) {
             Tag e = hl.get(i);
             if (e instanceof StringTag st) {
                 try {
-                    h.helpers.add(UUID.fromString(st.value()));
+                    h.helpers.add(UUID.fromString(st.getAsString()));
                 } catch (IllegalArgumentException ignored) {
                 }
             }
         }
-        h.bed = BlockPos.of(t.getLongOr("bed", 0));
-        h.seat = BlockPos.of(t.getLongOr("seat", 0));
-        h.seatYaw = t.getFloatOr("seatYaw", 0);
-        h.waitPos = BlockPos.of(t.getLongOr("waitPos", 0));
-        h.insidePos = BlockPos.of(t.getLongOr("insidePos", 0));
-        h.chest = BlockPos.of(t.getLongOr("chest", 0));
-        String se = t.getStringOr("seatEntity", "");
+        h.bed = BlockPos.of(dev.cleanvillage.util.Nbt.longOr(t, "bed", 0));
+        h.seat = BlockPos.of(dev.cleanvillage.util.Nbt.longOr(t, "seat", 0));
+        h.seatYaw = dev.cleanvillage.util.Nbt.floatOr(t, "seatYaw", 0);
+        h.waitPos = BlockPos.of(dev.cleanvillage.util.Nbt.longOr(t, "waitPos", 0));
+        h.insidePos = BlockPos.of(dev.cleanvillage.util.Nbt.longOr(t, "insidePos", 0));
+        h.chest = BlockPos.of(dev.cleanvillage.util.Nbt.longOr(t, "chest", 0));
+        String se = dev.cleanvillage.util.Nbt.stringOr(t, "seatEntity", "");
         h.seatEntity = se.isEmpty() ? null : UUID.fromString(se);
-        ListTag lights = t.getListOrEmpty("lights");
+        ListTag lights = dev.cleanvillage.util.Nbt.listOrEmpty(t, "lights");
         for (int i = 0; i < lights.size(); i++) {
-            CompoundTag l = lights.getCompoundOrEmpty(i);
-            h.removedLights.put(l.getLongOr("pos", 0), l.getStringOr("state", ""));
+            CompoundTag l = lights.getCompound(i);
+            h.removedLights.put(dev.cleanvillage.util.Nbt.longOr(l, "pos", 0), dev.cleanvillage.util.Nbt.stringOr(l, "state", ""));
         }
-        h.peeked = t.getBooleanOr("peeked", false);
-        h.villageType = t.getStringOr("villageType", "plains");
-        h.createdTick = t.getLongOr("created", 0);
+        h.peeked = dev.cleanvillage.util.Nbt.booleanOr(t, "peeked", false);
+        h.villageType = dev.cleanvillage.util.Nbt.stringOr(t, "villageType", "plains");
+        h.createdTick = dev.cleanvillage.util.Nbt.longOr(t, "created", 0);
         return h;
     }
 

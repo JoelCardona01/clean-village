@@ -1,5 +1,6 @@
 {
   "parent": "cleanvillage:block/dirty_cube",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "minecraft:block/stripped_oak_log_top",
     "up": "minecraft:block/stripped_oak_log_top",

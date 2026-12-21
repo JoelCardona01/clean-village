@@ -35,7 +35,7 @@ public final class DebugCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("cleanvillage")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(s -> s.hasPermission(2))
                 .then(Commands.literal("testhouse").executes(DebugCommands::testHouse))
                 .then(Commands.literal("village").executes(DebugCommands::village))
                 .then(Commands.literal("verify").then(Commands.argument("id", IntegerArgumentType.integer(1)).executes(DebugCommands::verify)))
@@ -123,7 +123,7 @@ public final class DebugCommands {
         double dx = to.x - eye.x, dy = to.y - eye.y, dz = to.z - eye.z;
         float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        p.teleportTo(level, from.x, from.y, from.z, java.util.Set.of(), yaw, pitch, false);
+        p.teleportTo(level, from.x, from.y, from.z, yaw, pitch);
         ok(c.getSource(), "VIEW " + what + " of house " + h.id);
         return 1;
     }
@@ -166,7 +166,7 @@ public final class DebugCommands {
         if (h == null) return fail(c.getSource(), "No such house");
         ServerPlayer p = c.getSource().getPlayerOrException();
         Vec3 at = Vec3.atBottomCenterOf(h.waitPos);
-        p.teleportTo(c.getSource().getLevel(), at.x, at.y, at.z, java.util.Set.of(), p.getYRot(), p.getXRot(), false);
+        p.teleportTo(c.getSource().getLevel(), at.x, at.y, at.z, p.getYRot(), p.getXRot());
         ok(c.getSource(), "Teleported to " + describe(h));
         return 1;
     }
@@ -352,8 +352,8 @@ public final class DebugCommands {
         // bed in the back corner (foot towards the room)
         BlockPos foot = at.apply(6, 6).atY(y0 + 1);
         BlockPos head = foot.relative(forward);
-        level.setBlock(foot, Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(BedBlock.FACING, forward).setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_CLIENTS);
-        level.setBlock(head, Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(BedBlock.FACING, forward).setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_CLIENTS);
+        level.setBlock(foot, Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, forward).setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_CLIENTS);
+        level.setBlock(head, Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, forward).setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_CLIENTS);
         level.setBlock(at.apply(1, 7).atY(y0 + 1), Blocks.CRAFTING_TABLE.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(at.apply(1, 1).atY(y0 + 1), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(at.apply(7, 1).atY(y0 + 1), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);

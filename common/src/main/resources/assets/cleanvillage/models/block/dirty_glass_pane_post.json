@@ -1,13 +1,8 @@
 {
   "parent": "minecraft:block/template_glass_pane_post",
+  "render_type": "minecraft:translucent",
   "textures": {
-    "edge": {
-      "force_translucent": true,
-      "sprite": "cleanvillage:block/dirty_glass_pane_top"
-    },
-    "pane": {
-      "force_translucent": true,
-      "sprite": "cleanvillage:block/dirty_glass"
-    }
+    "edge": "cleanvillage:block/dirty_glass_pane_top",
+    "pane": "cleanvillage:block/dirty_glass"
   }
 }

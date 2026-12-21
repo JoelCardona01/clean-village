@@ -1,6 +1,5 @@
 package dev.cleanvillage.house;
 
-import com.mojang.serialization.Codec;
 import dev.cleanvillage.CleanVillage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -10,14 +9,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.*;
 
 /** Per-dimension persistent data: every dirty house plus which villages were already processed (T2). */
 public final class HouseData extends SavedData {
-    public static final Codec<HouseData> CODEC = CompoundTag.CODEC.xmap(HouseData::load, HouseData::save);
-    public static final SavedDataType<HouseData> TYPE = new SavedDataType<>(CleanVillage.id("houses"), HouseData::new, CODEC, null);
+    /** File name inside the dimension's data folder. */
+    private static final String FILE = CleanVillage.MOD_ID + "_houses";
+    private static final SavedData.Factory<HouseData> FACTORY = new SavedData.Factory<>(HouseData::new, (t, registries) -> load(t), null);
 
     /** A village found but whose house chunks are not all loaded yet. */
     public static final class PendingVillage {
@@ -33,7 +32,7 @@ public final class HouseData extends SavedData {
     int nextId = 1;
 
     public static HouseData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(TYPE);
+        return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
     }
 
     public Collection<House> houses() {
@@ -58,29 +57,29 @@ public final class HouseData extends SavedData {
 
     private static HouseData load(CompoundTag t) {
         HouseData d = new HouseData();
-        d.nextId = t.getIntOr("nextId", 1);
-        ListTag hs = t.getListOrEmpty("houses");
+        d.nextId = dev.cleanvillage.util.Nbt.intOr(t, "nextId", 1);
+        ListTag hs = dev.cleanvillage.util.Nbt.listOrEmpty(t, "houses");
         for (int i = 0; i < hs.size(); i++) {
             try {
-                House h = House.load(hs.getCompoundOrEmpty(i));
+                House h = House.load(hs.getCompound(i));
                 d.houses.put(h.id, h);
                 d.nextId = Math.max(d.nextId, h.id + 1);
             } catch (Exception e) {
                 CleanVillage.LOG.warn("Skipping corrupt house entry: {}", e.toString());
             }
         }
-        ListTag pv = t.getListOrEmpty("processed");
+        ListTag pv = dev.cleanvillage.util.Nbt.listOrEmpty(t, "processed");
         for (int i = 0; i < pv.size(); i++) {
-            if (pv.get(i) instanceof StringTag st) d.processedVillages.add(st.value());
+            if (pv.get(i) instanceof StringTag st) d.processedVillages.add(st.getAsString());
         }
-        ListTag pl = t.getListOrEmpty("pending");
+        ListTag pl = dev.cleanvillage.util.Nbt.listOrEmpty(t, "pending");
         for (int i = 0; i < pl.size(); i++) {
-            CompoundTag c = pl.getCompoundOrEmpty(i);
+            CompoundTag c = pl.getCompound(i);
             PendingVillage p = new PendingVillage();
-            p.key = c.getStringOr("key", "");
-            p.type = c.getStringOr("type", "plains");
-            p.wanted = c.getIntOr("wanted", 1);
-            ListTag cs = c.getListOrEmpty("candidates");
+            p.key = dev.cleanvillage.util.Nbt.stringOr(c, "key", "");
+            p.type = dev.cleanvillage.util.Nbt.stringOr(c, "type", "plains");
+            p.wanted = dev.cleanvillage.util.Nbt.intOr(c, "wanted", 1);
+            ListTag cs = dev.cleanvillage.util.Nbt.listOrEmpty(c, "candidates");
             for (int j = 0; j < cs.size(); j++) {
                 Tag e = cs.get(j);
                 if (e instanceof IntArrayTag ia && ia.getAsIntArray().length == 6) {
@@ -93,8 +92,8 @@ public final class HouseData extends SavedData {
         return d;
     }
 
-    private CompoundTag save() {
-        CompoundTag t = new CompoundTag();
+    @Override
+    public CompoundTag save(CompoundTag t, net.minecraft.core.HolderLookup.Provider registries) {
         t.putInt("nextId", nextId);
         ListTag hs = new ListTag();
         for (House h : houses.values()) hs.add(h.save());

@@ -19,7 +19,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.gossip.GossipType;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
@@ -50,10 +50,10 @@ public final class Celebration {
 
     static void tick(ServerLevel level, HouseData data, House h, Villager v) {
         h.timer++;
-        v.setPermanentlyInvulnerable(true); // never interrupted (C4)
+        v.setInvulnerable(true); // never interrupted (C4)
         if (v.isPassenger()) v.stopRiding();
         if (v.isNoAi()) v.setNoAi(false);
-        if (!v.entityTags().contains(HouseManager.SCRIPTED_TAG)) v.addTag(HouseManager.SCRIPTED_TAG);
+        if (!v.getTags().contains(HouseManager.SCRIPTED_TAG)) v.addTag(HouseManager.SCRIPTED_TAG);
         Vec3 inside = Vec3.atBottomCenterOf(h.insidePos);
         switch (h.step) {
             case 0 -> {
@@ -191,7 +191,7 @@ public final class Celebration {
             for (ItemStack g : gifts) {
                 if (g.isEmpty()) continue;
                 if (close) BehaviorUtils.throwItem(v, g, target);
-                else if (!player.getInventory().add(g)) player.spawnAtLocation(level, g);
+                else if (!player.getInventory().add(g)) player.spawnAtLocation(g);
             }
             if (cfg.heroLevel > 0 && cfg.heroMinutes > 0) {
                 player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, cfg.heroMinutes * 20 * 60,
@@ -216,7 +216,7 @@ public final class Celebration {
     /** Back to a normal villager life. */
     static void release(Villager v) {
         v.removeTag(HouseManager.SCRIPTED_TAG);
-        v.setPermanentlyInvulnerable(false);
+        v.setInvulnerable(false);
         v.setNoAi(false);
         v.setXRot(0);
     }

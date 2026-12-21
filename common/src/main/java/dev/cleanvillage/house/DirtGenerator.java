@@ -59,7 +59,7 @@ public final class DirtGenerator {
 
         // --- seat on the edge of the bed, facing into the room
         BlockState bed = level.getBlockState(bedFoot);
-        Direction toHead = bed.getValue(AbstractBedBlock.FACING);
+        Direction toHead = bed.getValue(BedBlock.FACING);
         Direction side = null;
         for (Direction d : new Direction[]{toHead.getClockWise(), toHead.getCounterClockWise(), toHead.getOpposite()}) {
             BlockPos p = bedFoot.relative(d);
@@ -280,7 +280,7 @@ public final class DirtGenerator {
     public static BlockPos findBed(ServerLevel level, BoundingBox box) {
         for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockState s = level.getBlockState(p);
-            if (s.getBlock() instanceof AbstractBedBlock && s.getValue(AbstractBedBlock.PART) == BedPart.FOOT) return p.immutable();
+            if (s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.FOOT) return p.immutable();
         }
         return null;
     }

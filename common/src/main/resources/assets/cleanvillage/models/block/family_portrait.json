@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "cleanvillage:block/family_portrait_frame",
     "front": "cleanvillage:block/family_portrait",

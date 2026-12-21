@@ -1,5 +1,8 @@
 # Clean Village — Changelog
 
+## 1.0.1+mc1.21.1
+- Backport of 1.0.1 to Minecraft 1.21.1 for Fabric, NeoForge 21.1 and Forge 52. Same gameplay as the 26.3 version.
+
 ## 1.0.1+mc26.3
 - Grime, dirty-block stains and fogged glass are now mossy green instead of brown.
 
