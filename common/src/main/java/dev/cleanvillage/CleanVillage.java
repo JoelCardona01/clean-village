@@ -18,7 +18,7 @@ public final class CleanVillage {
     private CleanVillage() {}
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
     /** Called once by the loader entry point, before registration. */

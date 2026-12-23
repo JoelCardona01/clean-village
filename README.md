@@ -2,7 +2,7 @@
 
 # Clean Village
 
-> **Backport branch for Minecraft 1.21.1** (Fabric, NeoForge and Forge). The main version, for Minecraft 26.x, is on [`main`](https://github.com/JoelCardona01/clean-village).
+> **Backport branch for Minecraft 1.20.1** (Fabric and Forge). The main version, for Minecraft 26.x, is on [`main`](https://github.com/JoelCardona01/clean-village).
 
 Some village houses are filthy, and their owner sits on the edge of the bed, heartbroken. Grab the soapy sponge from the chest, scrub every stain, cobweb and patch of mold, and watch the villager come home, jump with joy to a little jingle and throw you a hand-written thank-you letter and a reward.
 
@@ -54,23 +54,23 @@ The reward is a data-pack loot table: `data/cleanvillage/loot_table/gameplay/hou
 
 ## Requirements
 
-- Minecraft **1.21.1** (Java 21)
-- **Fabric** Loader ≥ 0.16 + Fabric API, **NeoForge** 21.1 or **Forge** 52 (1.21.1)
+- Minecraft **1.20.1** (Java 17)
+- **Fabric** Loader ≥ 0.14.21 + Fabric API, or **Forge** 47 (1.20.1)
 
 ## Building
 
-The project is split like an Architectury multiloader project: `common/` holds the whole mod and is compiled into each loader's jar (`fabric/`, `neoforge/`, `forge/`). Minecraft 1.21.1 is obfuscated, so this branch builds with Gradle (Fabric Loom with Mojang mappings, NeoForge ModDevGradle and ForgeGradle 7):
+The project is split like an Architectury multiloader project: `common/` holds the whole mod and is compiled into each loader's jar (`fabric/`, `forge/`). Minecraft 1.20.1 is obfuscated, so this branch builds with Gradle 8.8 (Fabric Loom with Mojang mappings, ForgeGradle 6 with MixinGradle):
 
 ```
-./gradlew build   # -> {fabric,neoforge,forge}/build/libs/cleanvillage-<loader>-<version>.jar
-./gradlew :fabric:runClient    # or :neoforge:runClient / :forge:runClient
+./gradlew build   # -> {fabric,forge}/build/libs/cleanvillage-<loader>-<version>.jar
+./gradlew :fabric:runClient    # or :forge:runClient
 ```
 
-Gradle itself needs **JDK 25** (Fabric Loom 1.19); the mods are compiled for Java 21 through a Java 21 toolchain.
+Gradle runs on JDK 17 or 21; the mods are compiled for Java 17 through a Java 17 toolchain.
 
-**GitHub Actions** (`.github/workflows/build.yml`) builds the three jars on every push and uploads them as the `cleanvillage-jars-mc1.21.1` artifact.
+**GitHub Actions** (`.github/workflows/build.yml`) builds both jars on every push and uploads them as the `cleanvillage-jars-mc1.20.1` artifact.
 
-Assets on this branch are in the 1.21.1 format (string textures, `render_type` in block models, item models in `models/item`); `tools/gen_assets.py` writes the 26.x format and is only run on `main`.
+Assets and data on this branch are in the 1.20.1 format (string textures, `render_type` in block models, item models in `models/item`, `recipes/` and `loot_tables/` folders, books and lore in NBT); `tools/gen_assets.py` writes the 26.x format and is only run on `main`.
 
 ## License
 

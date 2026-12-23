@@ -6,7 +6,6 @@ import dev.cleanvillage.Config;
 import dev.cleanvillage.registry.ModContent;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -41,8 +39,7 @@ import java.util.Map;
 public final class Celebration {
     private Celebration() {}
 
-    public static final ResourceKey<LootTable> REWARD_TABLE =
-            ResourceKey.create(Registries.LOOT_TABLE, CleanVillage.id("gameplay/house_reward"));
+    public static final net.minecraft.resources.ResourceLocation REWARD_TABLE = CleanVillage.id("gameplay/house_reward");
 
     private static final int LOOK_TICKS = 30;
     private static final int JUMP_EVERY = 13;
@@ -170,7 +167,7 @@ public final class Celebration {
     /** R1-R3: letter + loot + portrait to every helper, Hero of the Village and reputation. */
     private static void giveRewards(ServerLevel level, House h, Villager v) {
         Config cfg = Config.get();
-        LootTable table = level.getServer().reloadableRegistries().getLootTable(REWARD_TABLE);
+        LootTable table = level.getServer().getLootData().getLootTable(REWARD_TABLE);
         int rolls = Math.min(cfg.maxLootRolls, 1 + h.total / cfg.unitsPerExtraRoll);
         for (java.util.UUID id : h.helpers) {
             if (!(level.getPlayerByUUID(id) instanceof ServerPlayer player)) continue;
@@ -182,8 +179,7 @@ public final class Celebration {
                     .create(LootContextParamSets.GIFT);
             for (int i = 0; i < rolls; i++) gifts.addAll(table.getRandomItems(params));
             ItemStack portrait = new ItemStack(ModContent.FAMILY_PORTRAIT_ITEM);
-            portrait.set(DataComponents.LORE, new ItemLore(List.of(
-                    Component.translatable("item.cleanvillage.family_portrait.lore", h.ownerName))));
+            Texts.setLore(portrait, List.of(Component.translatable("item.cleanvillage.family_portrait.lore", h.ownerName)));
             gifts.add(portrait);
 
             boolean close = player.distanceTo(v) < 14;

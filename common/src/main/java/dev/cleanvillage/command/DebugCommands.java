@@ -271,7 +271,7 @@ public final class DebugCommands {
         int cx = found.getX() >> 4, cz = found.getZ() >> 4;
         for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) level.getChunk(cx + dx, cz + dz);
         int made = HouseManager.forceVillage(level, found);
-        ok(c.getSource(), "VILLAGE at " + found.toShortString() + " biome=" + level.getBiome(found).getRegisteredName() + " dirty houses created: " + made);
+        ok(c.getSource(), "VILLAGE at " + found.toShortString() + " biome=" + level.getBiome(found).unwrapKey().map(k -> k.location().toString()).orElse("?") + " dirty houses created: " + made);
         for (House h : HouseData.get(level).houses()) ok(c.getSource(), describe(h));
         return made;
     }

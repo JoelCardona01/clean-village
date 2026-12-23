@@ -31,7 +31,7 @@ public class DustyCobwebBlock extends WebBlock implements Cleanable {
     }
 
     @Override
-    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
             Cleaning.onDirtLost(serverLevel, pos, 1);
@@ -39,7 +39,7 @@ public class DustyCobwebBlock extends WebBlock implements Cleanable {
     }
 
     @Override
-    protected float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
+    public float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
                                        net.minecraft.world.level.BlockGetter level, BlockPos pos) {
         return dev.cleanvillage.clean.Cleaning.destroyProgress(state, player);
     }

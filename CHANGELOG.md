@@ -1,5 +1,8 @@
 # Clean Village — Changelog
 
+## 1.0.1+mc1.20.1
+- Backport of 1.0.1 to Minecraft 1.20.1 for Fabric and Forge 47. Same gameplay as the 26.3 version.
+
 ## 1.0.1+mc1.21.1
 - Backport of 1.0.1 to Minecraft 1.21.1 for Fabric, NeoForge 21.1 and Forge 52. Same gameplay as the 26.3 version.
 

@@ -1,6 +1,6 @@
 plugins {
-    // Minecraft 1.21.1 is obfuscated: the remapping flavour of Loom, with Mojang's official names.
-    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT"
+    // Minecraft 1.20.1 is obfuscated: Loom remaps the mod from Mojang's names to intermediary.
+    id("fabric-loom") version "1.7-SNAPSHOT"
 }
 
 base {
@@ -12,6 +12,12 @@ sourceSets.main {
     resources.srcDir(rootProject.file("common/src/main/resources"))
 }
 
+loom {
+    mixin {
+        defaultRefmapName.set("cleanvillage.refmap.json")
+    }
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:${property("minecraft_version")}")
     mappings(loom.officialMojangMappings())
@@ -19,14 +25,13 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release.set(21)
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release.set(17)
 }
 
 tasks.processResources {

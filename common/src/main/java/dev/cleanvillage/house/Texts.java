@@ -1,12 +1,12 @@
 package dev.cleanvillage.house;
 
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.network.Filterable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,16 +30,31 @@ public final class Texts {
         return NAMES[rnd.nextInt(NAMES.length)];
     }
 
-    private static ItemStack book(String titleKey, String author, String prefix, int pages, String name) {
+    /** Minecraft 1.20.1 keeps book pages in NBT as JSON text components (translated on the client). */
+    private static ItemStack writtenBook(Component title, String author, List<Component> pages) {
         ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
-        List<Filterable<Component>> list = new ArrayList<>();
-        for (int i = 1; i <= pages; i++) {
-            list.add(Filterable.passThrough(Component.translatable(prefix + ".page" + i, name)));
-        }
-        stack.set(DataComponents.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContent(Filterable.passThrough(author), author, 0, list, true));
-        stack.set(DataComponents.CUSTOM_NAME, Component.translatable(titleKey, name));
+        CompoundTag tag = stack.getOrCreateTag();
+        ListTag list = new ListTag();
+        for (Component page : pages) list.add(StringTag.valueOf(Component.Serializer.toJson(page)));
+        tag.put("pages", list);
+        tag.putString("author", author);
+        tag.putString("title", author);
+        tag.putBoolean("resolved", true);
+        stack.setHoverName(title);
         return stack;
+    }
+
+    /** Adds lore lines (item tooltip) the 1.20.1 way: display.Lore as JSON strings. */
+    public static void setLore(ItemStack stack, List<Component> lines) {
+        ListTag lore = new ListTag();
+        for (Component line : lines) lore.add(StringTag.valueOf(Component.Serializer.toJson(line)));
+        stack.getOrCreateTagElement("display").put("Lore", lore);
+    }
+
+    private static ItemStack book(String titleKey, String author, String prefix, int pages, String name) {
+        List<Component> list = new ArrayList<>();
+        for (int i = 1; i <= pages; i++) list.add(Component.translatable(prefix + ".page" + i, name));
+        return writtenBook(Component.translatable(titleKey, name), author, list);
     }
 
     /** The book in the chest: what happened to the house. */
@@ -49,15 +64,11 @@ public final class Texts {
 
     /** The signed thank-you letter thrown to every helper. */
     public static ItemStack thankYouLetter(int story, String name, String playerName) {
-        ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
-        List<Filterable<Component>> list = new ArrayList<>();
+        List<Component> list = new ArrayList<>();
         for (int i = 1; i <= LETTER_PAGES; i++) {
-            list.add(Filterable.passThrough(Component.translatable("book.cleanvillage.letter." + story + ".page" + i, name, playerName)));
+            list.add(Component.translatable("book.cleanvillage.letter." + story + ".page" + i, name, playerName));
         }
-        stack.set(DataComponents.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContent(Filterable.passThrough(name), name, 0, list, true));
-        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("book.cleanvillage.letter.title", name));
-        return stack;
+        return writtenBook(Component.translatable("book.cleanvillage.letter.title", name), name, list);
     }
 
     public static Component sadLine(RandomSource rnd, String name) {

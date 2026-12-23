@@ -50,7 +50,7 @@ public final class Melody {
             if (n[0] == t) {
                 float pitch = (float) Math.pow(2.0, (n[2] - 12) / 12.0);
                 float vol = n[1] == 4 ? 0.9f : n[1] == 3 ? 0.7f : 1.4f;
-                level.playSound(null, at.x, at.y, at.z, instrument(n[1]), SoundSource.RECORDS, vol, pitch);
+                level.playSound(null, at.x, at.y, at.z, instrument(n[1]).value(), SoundSource.RECORDS, vol, pitch);
             }
         }
     }

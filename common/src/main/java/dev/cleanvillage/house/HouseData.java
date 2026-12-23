@@ -16,7 +16,6 @@ import java.util.*;
 public final class HouseData extends SavedData {
     /** File name inside the dimension's data folder. */
     private static final String FILE = CleanVillage.MOD_ID + "_houses";
-    private static final SavedData.Factory<HouseData> FACTORY = new SavedData.Factory<>(HouseData::new, (t, registries) -> load(t), null);
 
     /** A village found but whose house chunks are not all loaded yet. */
     public static final class PendingVillage {
@@ -32,7 +31,7 @@ public final class HouseData extends SavedData {
     int nextId = 1;
 
     public static HouseData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, FILE);
+        return level.getDataStorage().computeIfAbsent(HouseData::load, HouseData::new, FILE);
     }
 
     public Collection<House> houses() {
@@ -93,7 +92,7 @@ public final class HouseData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag t, net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag save(CompoundTag t) {
         t.putInt("nextId", nextId);
         ListTag hs = new ListTag();
         for (House h : houses.values()) hs.add(h.save());

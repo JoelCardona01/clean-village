@@ -21,16 +21,9 @@ public class FamilyPortraitBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape WEST = Block.box(15, 3, 2, 16, 14, 14);
     private static final VoxelShape EAST = Block.box(0, 3, 2, 1, 14, 14);
 
-    public static final com.mojang.serialization.MapCodec<FamilyPortraitBlock> CODEC = simpleCodec(FamilyPortraitBlock::new);
-
     public FamilyPortraitBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected com.mojang.serialization.MapCodec<FamilyPortraitBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -39,7 +32,7 @@ public class FamilyPortraitBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return switch (state.getValue(FACING)) {
             case SOUTH -> SOUTH;
             case WEST -> WEST;
@@ -60,14 +53,14 @@ public class FamilyPortraitBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         BlockPos behind = pos.relative(facing.getOpposite());
         return level.getBlockState(behind).isFaceSturdy(level, behind, facing);
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level,
+    public BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level,
                                      BlockPos pos, BlockPos neighborPos) {
         if (dir == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();

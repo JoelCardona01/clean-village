@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[52,)"
+loaderVersion = "[47,)"
 license = "MIT"
 issueTrackerURL = "https://github.com/JoelCardona01/clean-village/issues"
 
@@ -17,7 +17,7 @@ Some village houses are filthy and their owner is heartbroken. Scrub them clean 
 [[dependencies.cleanvillage]]
 modId = "forge"
 mandatory = true
-versionRange = "[52.1,)"
+versionRange = "[47,)"
 ordering = "NONE"
 side = "BOTH"
 

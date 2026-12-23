@@ -51,7 +51,7 @@ public final class ModContent {
     public static BlockItem FAMILY_PORTRAIT_ITEM;
     public static final List<Item> TAB_ITEMS = new ArrayList<>();
     public static final ResourceKey<net.minecraft.world.item.CreativeModeTab> TOOLS_TAB =
-            ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("tools_and_utilities"));
 
     // ---- sounds
     public static SoundEvent SCRUB;
@@ -91,7 +91,7 @@ public final class ModContent {
     }
 
     private static Block vanilla(String path) {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(path));
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new ResourceLocation(path));
     }
 
     public static void registerBlocks(BiConsumer<ResourceLocation, Block> sink) {
@@ -99,26 +99,26 @@ public final class ModContent {
                 .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MUD).noOcclusion().pushReaction(PushReaction.BLOCK), GrimeBlock::new);
         MOLD = block(sink, "mold", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).noCollission()
                 .strength(UNBREAKABLE, BLAST_PROOF).sound(SoundType.MOSS).noOcclusion().pushReaction(PushReaction.BLOCK), MoldBlock::new);
-        DUSTY_COBWEB = block(sink, "dusty_cobweb", BlockBehaviour.Properties.ofFullCopy(Blocks.COBWEB)
+        DUSTY_COBWEB = block(sink, "dusty_cobweb", BlockBehaviour.Properties.copy(Blocks.COBWEB)
                 .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), DustyCobwebBlock::new);
         FAMILY_PORTRAIT = block(sink, "family_portrait", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                 .strength(0.5f).sound(SoundType.WOOD).noCollission().noOcclusion(), FamilyPortraitBlock::new);
 
         for (String name : CUBES) {
             Block original = vanilla(name);
-            Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.ofFullCopy(original)
+            Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.copy(original)
                     .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyBlock(original, p));
             DIRTY_OF.put(original, dirty);
             DIRTY_BY_NAME.put("dirty_" + name, dirty);
         }
         for (String name : PILLARS) {
             Block original = vanilla(name);
-            Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.ofFullCopy(original)
+            Block dirty = block(sink, "dirty_" + name, BlockBehaviour.Properties.copy(original)
                     .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyPillarBlock(original, p));
             DIRTY_OF.put(original, dirty);
             DIRTY_BY_NAME.put("dirty_" + name, dirty);
         }
-        Block pane = block(sink, "dirty_glass_pane", BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)
+        Block pane = block(sink, "dirty_glass_pane", BlockBehaviour.Properties.copy(Blocks.GLASS_PANE)
                 .strength(UNBREAKABLE, BLAST_PROOF).pushReaction(PushReaction.BLOCK), p -> new DirtyPaneBlock(Blocks.GLASS_PANE, p));
         DIRTY_OF.put(Blocks.GLASS_PANE, pane);
         DIRTY_BY_NAME.put("dirty_glass_pane", pane);
@@ -133,12 +133,7 @@ public final class ModContent {
     }
 
     public static void registerItems(BiConsumer<ResourceLocation, Item> sink) {
-        SOAPY_SPONGE = item(sink, "soapy_sponge", new Item.Properties().durability(128)
-                        .component(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
-                                net.minecraft.network.chat.Component.translatable("item.cleanvillage.soapy_sponge.hint1")
-                                        .withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY)),
-                                net.minecraft.network.chat.Component.translatable("item.cleanvillage.soapy_sponge.hint2")
-                                        .withStyle(s -> s.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY))))),
+        SOAPY_SPONGE = item(sink, "soapy_sponge", new Item.Properties().durability(128),
                 p -> new CleaningToolItem(ToolKind.SPONGE, p));
         FAMILY_PORTRAIT_ITEM = item(sink, "family_portrait", new Item.Properties().stacksTo(1).rarity(Rarity.RARE), p -> new BlockItem(FAMILY_PORTRAIT, p));
     }

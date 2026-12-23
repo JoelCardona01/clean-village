@@ -1,17 +1,11 @@
 plugins {
     java
-    id("net.minecraftforge.gradle") version "[7.0.29,8.0)"
+    id("net.minecraftforge.gradle") version "6.0.54"
+    id("org.spongepowered.mixin") version "0.7.38"
 }
 
 base {
     archivesName.set("cleanvillage-forge")
-}
-
-repositories {
-    minecraft.mavenizer(this)
-    maven(fg.forgeMaven)
-    maven(fg.minecraftLibsMaven)
-    mavenCentral()
 }
 
 sourceSets.main {
@@ -20,21 +14,36 @@ sourceSets.main {
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 }
 
 // ./gradlew :forge:runClient  (add -PquickPlay=127.0.0.1:25565 to join a local test server)
 minecraft {
+    mappings("official", property("minecraft_version") as String)
+    copyIdeResources.set(true)
     runs {
-        register("client") {
-            workingDir.set(rootProject.file("run/forge"))
+        create("client") {
+            workingDirectory(rootProject.file("run/forge"))
+            property("mixin.env.remapRefMap", "true")
+            property("mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg")
+            mods {
+                create("cleanvillage") {
+                    source(sourceSets.main.get())
+                }
+            }
             (findProperty("quickPlay") as String?)?.let { args("--quickPlayMultiplayer", it, "--username", "Steve") }
         }
     }
 }
 
+mixin {
+    add(sourceSets.main.get(), "cleanvillage.refmap.json")
+    config("cleanvillage.mixins.json")
+}
+
 dependencies {
-    implementation(minecraft.dependency("net.minecraftforge:forge:${property("minecraft_version")}-${property("forge_version")}"))
+    "minecraft"("net.minecraftforge:forge:${property("minecraft_version")}-${property("forge_version")}")
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -56,8 +65,8 @@ tasks.processResources {
 
 tasks.jar {
     manifest {
-        // On Forge, Mixin finds the mod's mixins through the jar manifest.
         attributes["MixinConfigs"] = "cleanvillage.mixins.json"
     }
     from(rootProject.file("LICENSE"))
+    finalizedBy("reobfJar")
 }

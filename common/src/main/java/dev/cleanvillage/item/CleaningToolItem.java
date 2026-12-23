@@ -90,13 +90,21 @@ public class CleaningToolItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    /** How to use the sponge, under its name (1.20.1 has no lore component on item properties). */
+    @Override
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level,
+                                java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+        lines.add(Component.translatable("item.cleanvillage.soapy_sponge.hint1").withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.cleanvillage.soapy_sponge.hint2").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return UseAnim.BRUSH;
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+    public int getUseDuration(ItemStack stack) {
         return 72000;
     }
 
@@ -108,7 +116,7 @@ public class CleaningToolItem extends Item {
         }
         // Same outline raycast as the crosshair: grime/mold/cobwebs have no collision, so a collider
         // ray would pass through them and scrub the block behind instead (that is why they only came off with left click).
-        HitResult hit = player.pick(player.blockInteractionRange(), 1.0f, false);
+        HitResult hit = player.pick(player.isCreative() ? 5.0 : 4.5, 1.0f, false);
         if (!(hit instanceof BlockHitResult bhr) || hit.getType() != HitResult.Type.BLOCK) {
             entity.releaseUsingItem();
             return;
@@ -118,7 +126,7 @@ public class CleaningToolItem extends Item {
         // until the crosshair reaches the next stain (stopping here made sweeping feel choppy).
         if (!Cleaning.canClean(state, kind)) return;
         if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
-            int used = getUseDuration(stack, entity) - remaining;
+            int used = getUseDuration(stack) - remaining;
             int need = Math.max(1, Cleaning.scrubTicks(state, kind, bhr.getDirection()));
             Cleaning.scrubEffects(server, bhr, kind, used);
             if (used % need == need - 1) {

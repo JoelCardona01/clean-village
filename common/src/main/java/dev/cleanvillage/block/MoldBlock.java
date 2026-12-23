@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public class MoldBlock extends MultifaceBlock implements Cleanable {
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 1, 2);
 
-    public static final com.mojang.serialization.MapCodec<MoldBlock> CODEC = simpleCodec(MoldBlock::new);
     private final net.minecraft.world.level.block.MultifaceSpreader spreader = new net.minecraft.world.level.block.MultifaceSpreader(this);
 
     public MoldBlock(Properties props) {
@@ -28,11 +27,6 @@ public class MoldBlock extends MultifaceBlock implements Cleanable {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(LEVEL);
-    }
-
-    @Override
-    protected com.mojang.serialization.MapCodec<MoldBlock> codec() {
-        return CODEC;
     }
 
     /** Dirt never spreads on its own; vanilla only asks for this when bone meal or worldgen spreads a face. */
@@ -60,7 +54,7 @@ public class MoldBlock extends MultifaceBlock implements Cleanable {
 
 
     @Override
-    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         super.onRemove(state, level, pos, newState, movedByPiston);
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
             Cleaning.onDirtLost(serverLevel, pos, units(state));
@@ -68,7 +62,7 @@ public class MoldBlock extends MultifaceBlock implements Cleanable {
     }
 
     @Override
-    protected float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
+    public float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
                                        net.minecraft.world.level.BlockGetter level, BlockPos pos) {
         return dev.cleanvillage.clean.Cleaning.destroyProgress(state, player);
     }
